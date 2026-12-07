@@ -1,50 +1,28 @@
-import BlogSection from "@/components/home/blogSection";
+import type { Metadata } from "next";
+import PostList from "@/components/blog/post-list";
 import React from "react";
-import styles from "@/app/page.module.css";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Blog",
-  description: "I try to document everything.",
+  description: "Notes on networking, cloud, web development and things I find fascinating.",
 };
 
 const Page = () => {
   return (
-    <div className="">
-
-
-      <div
-        className="relative h-[100px] sm:h-[140px] w-screen bg-fixed overflow-hidden"
-        style={{
-          backgroundImage: "url(/software.webp)",
-          backgroundSize: "contain",
-          backgroundRepeat: "no-repeat",
-          margin: 0,
-        }}
-      >
-<div className="bg-gradient-to-b from-black/40 from-80% to-black absolute inset-0"></div>      <div className={styles.container}>
-        <div className="fixed top-12  text-4xl sm:top-[70px]   border-l-2 border-gray-400 pl-5 text-white font-bold [text-shadow:_-1px_-1px_0_rgb(7_9_4),_-1px_1px_0_rgb(7_9_9),_-1px_1px_0_rgb(7_9_9),_1px_1px_0_rgb(7_9_9)]">
+    <section className="container-page pb-8 pt-32 sm:pt-40">
+      <div className="mb-12 max-w-2xl animate-fade-up">
+        <p className="section-eyebrow">
+          <span className="h-px w-8 bg-brand" />
           Blog
-        </div>
+        </p>
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Writing</h1>
+        <p className="mt-4 text-pretty text-lg text-muted-foreground">
+          I document my experiments and anything I find fascinating: networking, cloud, web
+          development, and the odd engineering rabbit hole.
+        </p>
       </div>
-      </div>
-      <div
-        className={`flex justify-center bg-background relative w-screen h-auto  z-[2] pt-3`}
-        style={{
-          boxShadow: "0px -5px 5px 0px rgba(0, 0, 0, 0.8)",
-        }}
-      >
-        <div
-        className={styles.container}
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            maxWidth: "1200px",
-          }}
-        >
-          <BlogSection />
-        </div>
-      </div>
-    </div>
+      <PostList />
+    </section>
   );
 };
 

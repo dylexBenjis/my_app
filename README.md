@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# dylexBenji — portfolio & blog
 
-## Getting Started
-
-First, run the development server:
+Personal site built with Next.js 14 (App Router), Tailwind CSS and MDX.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+  app/                    routes only
+    page.tsx              home page
+    blog/                 /blog and /blog/[slug]
+    layout.tsx, globals.css, sitemap.ts, not-found.tsx, loading.tsx
+  components/
+    home/                 hero, about, projects, certifications
+    blog/                 post-list, mdx (components available in posts), media-carousel
+    layout/               nav, footer, theme provider + toggle
+    ui/                   small shared pieces (project-card, section-heading, social-links)
+  content/blog/           blog posts (.mdx)
+  data/portfolio.ts       projects, certificates, socials, stack, site info
+  lib/                    posts.ts (reads posts), utils.ts
+public/                   images (projects/, certificates/, blogImages/)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Editing content
 
-## Learn More
+- **Projects / certificates / socials / stack:** edit `src/data/portfolio.ts` and put any image in `public/`.
+- **New blog post:** add `src/content/blog/<slug>.mdx` with frontmatter:
 
-To learn more about Next.js, take a look at the following resources:
+  ```mdx
+  ---
+  title: Post title
+  publishedAt: 2025-01-31
+  summary: One or two sentences shown in the post list.
+  image: /blogImages/cover.jpg
+  imageAlt: Description of the cover
+  ---
+  ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Components you can use in posts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+| Component | Example |
+| --- | --- |
+| `Carousel` | `<Carousel slides={[{ src: "/blogImages/a.jpg", caption: "..." }, { src: "https://youtu.be/VIDEO_ID" }, { src: "/videos/clip.mp4" }]} />` — images, video files and YouTube links; type is detected from `src` |
+| `EditNote` | `<EditNote date="2025-06-01">Update text…</EditNote>` |
+| `ExternalLink` | `<ExternalLink href="https://...">text</ExternalLink>` |
+| `BlogHeaderImage` | cover image inside a sized `relative` wrapper |
+| `Code` | `<Code>{`ssh admin@host`}</Code>` (fenced ``` blocks are highlighted too) |
+| `Table` | `<Table data={{ headers: ["A", "B"], rows: [["1", "2"]] }} />` |
+| `Hr` | section divider |

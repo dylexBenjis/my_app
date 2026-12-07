@@ -1,16 +1,8 @@
-import React from 'react'
-import { FaCircle } from 'react-icons/fa'
-import {ImSpinner2} from 'react-icons/im'
-
-const loading = () => {
+export default function Loading() {
   return (
-    <div className='flex h-[100vh] w-full justify-center items-center'>
-          {/* <div className='absolute text-5xl animate-ping'><FaCircle/></div>
-          <div className='relative text-3xl'><FaCircle /></div> */}
-          <div className='flex gap-4 justify-center items-center'><ImSpinner2 className='text-5xl animate-spin'/><div className='text-lg'>Loading...</div></div>
-
-      </div>
-  )
+    <div className="flex min-h-[70vh] w-full items-center justify-center" role="status">
+      <span className="h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-brand" />
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
 }
-
-export default loading

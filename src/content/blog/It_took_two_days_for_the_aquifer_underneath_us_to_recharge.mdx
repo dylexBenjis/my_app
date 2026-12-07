@@ -14,7 +14,7 @@ imageAlt: borehole
 </div>
 
 <div className="flex justify-center pb-5 w-full">
-  <div className="relative flex h-[150px] -top-3 sm:h-[180px] w-[calc(100%-50px)] sm:w-[400px] ">
+  <div className="relative mt-6 flex h-[150px] sm:h-[180px] w-[calc(100%-50px)] sm:w-[400px] ">
     <BlogHeaderImage src="/blogImages/borehole.jpg" alt="borehole" />
   </div>
 </div>
@@ -47,36 +47,16 @@ underground, because like most other persons, I thought underground water was
 like a water bank, for example lake, river or cave water but UNDERGROUND. _NAH_ ; check the
 videos below to understand how water is stored underground:
 
-<div className="flex flex-col w-full justify-center">
-  <iframe
-    className="video w-full px-5 sm:h-[15rem]"
-    src="https://www.youtube.com/embed/g7R0yLX0V9E?si=Bihcsu8ChatMHa1y"
-    title="YouTube video player"
-    frameBorder="0"
-    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    allowFullScreen
-  />
-  <div className="text-gray-700 w-full text-center">
-    Video: A guy experimenting on how underground water flow under ground.
-  </div>
-</div>
-<br />
-<div className="flex flex-col w-full justify-center">
+<Carousel
+  slides={[
+    {
+      src: "https://www.youtube.com/watch?v=g7R0yLX0V9E",
+      caption: "Video: A guy experimenting on how underground water flow under ground.",
+    },
+    { src: "https://www.youtube.com/watch?v=bG19b06NG_w" },
+  ]}
+/>
 
-  <iframe
-    className="video w-full px-5 sm:h-[15rem]"
-    src="https://www.youtube.com/embed/bG19b06NG_w?si=HtSQY2aNpmqMhALh"
-    title="YouTube video player"
-    frameBorder="0"
-    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    allowFullScreen
-  />  
-  <div className="text-gray-700 w-[100%] text-center">
-    Video: contains.fjdkddddddddddd
-  </div>
-</div>
-
-<CarouselImages slides={[{src:'/cloud_it_image.jpg', width:300, height:150},{src:'/software.webp', height:150, width:300},{src:'/python_logo.svg', height:250, width:300}]}/>
 Yeah, so anyway, I didn’t want the pumping machine to get all muddy and overall
 get overheated due to pressure I was putting it on. **So all I had to do was
 wait till the acquifer we were on got recharged.**

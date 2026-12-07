@@ -1,153 +1,214 @@
 import Link from "next/link";
-import Image from "next/image";
-import { MDXRemote } from "next-mdx-remote/rsc";
+import Image, { type ImageProps } from "next/image";
+import { MDXRemote, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import { highlight } from "sugar-high";
 import React from "react";
-import EmblaCarousel from "./components/EmblaCarousel";
+import MediaCarousel from "./media-carousel";
 
-//@ts-ignore
-function Table({ data }) {
-  //@ts-ignore
-  let headers = data.headers.map((header, index) => (
-    <th key={index}>{header}</th>
-  ));
-  //@ts-ignore
-  let rows = data.rows.map((row, index) => (
-    //@ts-ignore
-    <tr key={index}>
-      {row.map(
-        //@ts-ignore
-        (cell, cellIndex) => (
-          <td key={cellIndex}>{cell}</td>
-        )
-      )}
-    </tr>
-  ));
+/* ---------- helpers ---------- */
 
+/** Pull plain text out of any React children (strings, <strong>, <code>, arrays...). */
+function textOf(node: React.ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return textOf(node.props.children);
+  }
+  return "";
+}
+
+function slugify(str: string) {
+  return str
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "-and-")
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+/* ---------- components available in posts ---------- */
+
+function Table({ data }: { data: { headers: string[]; rows: React.ReactNode[][] } }) {
   return (
-    <table>
-      <thead>
-        <tr>{headers}</tr>
-      </thead>
-      <tbody>{rows}</tbody>
-    </table>
+    <div className="overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            {data.headers.map((header, i) => (
+              <th key={i}>{header}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.rows.map((row, i) => (
+            <tr key={i}>
+              {row.map((cell, j) => (
+                <td key={j}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
-//@ts-ignore
-function CustomLink(props) {
-  if (props.href.startsWith("/")) {
+
+/** Used for every markdown link: internal links use next/link, external ones open in a new tab. */
+function CustomLink({ href = "", children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  if (href.startsWith("/")) {
     return (
-      <Link href={props.href} {...props}>
-        {props.children}
+      <Link href={href} {...rest}>
+        {children}
       </Link>
     );
   }
-}
-
-function External_link(props: any) {
+  if (isExternal(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" {...rest}>
+        {children}
+      </a>
+    );
+  }
   return (
-    <Link
-      href={props.href}
-      target="_blank"
-      {...props}
-      className="text-blue-700 dark:text-green-400"
-      style={{ textDecoration: "none" }}
-    >
-      {props.children}
-    </Link>
+    <a href={href} {...rest}>
+      {children}
+    </a>
   );
 }
-//@ts-ignore
-//for blog image
-const BlogHeaderImage = (props) => {
-  console.log(props.src);
+
+function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-medium text-brand no-underline hover:underline"
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Cover image; place it inside a sized, `relative` wrapper in the post. */
+function BlogHeaderImage({ src, alt = "" }: { src: string; alt?: string }) {
   return (
     <Image
-      sizes="(max-width: 768px) 10vw, (max-width: 1200px) 33vw"
-      className="shadow-xl"
-      fill={true}
-      objectFit="cover"
-      src={props.src}
-      alt={props.alt}
+      src={src}
+      alt={alt}
+      fill
+      priority
+      sizes="(max-width: 640px) 100vw, 400px"
+      className="m-0 rounded-xl object-cover shadow-xl"
     />
   );
-};
-//@ts-ignore
-function RoundedImage(props) {
-  return <Image alt={props.alt} className="rounded-lg" {...props} />;
-}
-//@ts-ignore
-function CarouselImages(props){
-  return <EmblaCarousel slides={props.slides}/>
 }
 
-function Hr(props: any) {
-  return <hr className="border-gray-500  border-3" />;
+function RoundedImage({ alt = "", className, ...props }: ImageProps) {
+  return <Image alt={alt} className={`rounded-xl ${className ?? ""}`} {...props} />;
 }
 
-//@ts-ignore
-function Code({ children, language, ...props }) {
-  const codeHTML = highlight(children as string);
 
-  return <code dangerouslySetInnerHTML={{ __html: codeHTML }} />;
+/**
+ * Callout for updates added after a post was published.
+ * Usage: <EditNote date="2025-06-01">Text...</EditNote>  (date is optional)
+ */
+function EditNote({
+  title = "Edit",
+  date,
+  children,
+}: {
+  title?: string;
+  date?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <aside
+      role="note"
+      className="not-prose my-8 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-5 py-4 text-sm leading-relaxed"
+    >
+      <div className="mb-1.5 flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-400">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        {title}
+        {date && (
+          <span className="font-mono text-xs font-normal text-muted-foreground">
+            · {new Date(`${date}T00:00:00`).toLocaleDateString("en-us", { month: "short", day: "numeric", year: "numeric" })}
+          </span>
+        )}
+      </div>
+      <div className="text-foreground/90 [&_a]:text-brand [&_a]:underline [&_p]:m-0">{children}</div>
+    </aside>
+  );
 }
-//@ts-ignore
-function slugify(str) {
-  return str
-    .toString()
-    .toLowerCase()
-    .trim() // Remove whitespace from both ends of a string
-    .replace(/\s+/g, "-") // Replace spaces with -
-    .replace(/&/g, "-and-") // Replace & with 'and'
-    .replace(/[^\w\-]+/g, "") // Remove all non-word characters except for -
-    .replace(/\-\-+/g, "-"); // Replace multiple - with single -
+
+function Hr() {
+  return <hr className="my-10 border-border" />;
 }
-//@ts-ignore
-function createHeading(level) {
-  //@ts-ignore
-  const Heading = ({ children }) => {
-    let slug = slugify(children);
-    return React.createElement(
-      `h${level}`,
-      { id: slug },
-      [
-        React.createElement("a", {
-          href: `#${slug}`,
-          key: `link-${slug}`,
-          className: "anchor",
-        }),
-      ],
-      children
+
+/**
+ * Syntax-highlighted code. Works for `<Code>{`...`}</Code>` in posts, for
+ * fenced ``` blocks and for inline `code`.
+ */
+function Code({ children, className }: { children?: React.ReactNode; className?: string }) {
+  const source = textOf(children);
+  return <code className={className} dangerouslySetInnerHTML={{ __html: highlight(source) }} />;
+}
+
+function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
+  const Tag = `h${level}` as const;
+  const Heading = ({ children }: { children?: React.ReactNode }) => {
+    const slug = slugify(textOf(children));
+    return (
+      <Tag id={slug} className="group relative">
+        <a
+          href={`#${slug}`}
+          aria-label="Link to this section"
+          className="absolute -left-6 top-0 hidden pr-2 font-normal text-muted-foreground no-underline opacity-0 transition-opacity group-hover:opacity-100 sm:inline"
+        >
+          #
+        </a>
+        {children}
+      </Tag>
     );
   };
-
   Heading.displayName = `Heading${level}`;
-
   return Heading;
 }
 
-let components = {
+const components = {
   h1: createHeading(1),
   h2: createHeading(2),
   h3: createHeading(3),
   h4: createHeading(4),
   h5: createHeading(5),
   h6: createHeading(6),
+  a: CustomLink,
+  code: Code,
   Image: RoundedImage,
   customLink: CustomLink,
-  ExternalLink: External_link,
+  ExternalLink,
   Code,
   Table,
   BlogHeaderImage,
-  Hr: Hr,
-  CarouselImages: CarouselImages,
+  Hr,
+  EditNote,
+  // <Carousel slides={[{ src: "/img.jpg", caption: "..." }, { src: "https://youtu.be/..." }]} />
+  Carousel: MediaCarousel,
+  CarouselImages: MediaCarousel, // older name, kept so existing posts keep working
 };
-//@ts-ignore
-export function CustomMDX(props) {
+
+export function CustomMDX(props: MDXRemoteProps) {
   return (
     <MDXRemote
       {...props}
-      components={{ ...components, ...(props.components || {}) }}
+      components={{ ...components, ...(props.components || {}) } as MDXRemoteProps["components"]}
     />
   );
 }

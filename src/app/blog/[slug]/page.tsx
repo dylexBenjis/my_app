@@ -1,74 +1,53 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CustomMDX } from "@/mdx-components";
-import { formatDate, getBlogPosts } from "@/app/blog/utils";
-import { baseUrl } from "@/app/sitemap";
-import styles from "@/app/page.module.css";
-import Image from "next/image";
-import { FaArrowLeft } from "react-icons/fa6";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { CustomMDX } from "@/components/blog/mdx";
+import { getBlogPosts } from "@/lib/posts";
+import { site } from "@/data/portfolio";
 
-export async function generateStaticParams() {
-  let posts = getBlogPosts();
+type PageProps = { params: { slug: string } };
 
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getBlogPosts().map((post) => ({ slug: post.slug }));
 }
-//@ts-ignore
-export function generateMetadata({ params }) {
-  let post = getBlogPosts().find((post) => post.slug === params.slug);
-  if (!post) {
-    return;
-  }
 
-  let {
-    title,
-    publishedAt: publishedTime,
-    summary: description,
-    image,
-  } = post.metadata;
-  let ogImage = image
-    ? image
-    : `${baseUrl}/og?title=${encodeURIComponent(title)}`;
+export function generateMetadata({ params }: PageProps): Metadata | undefined {
+  const post = getBlogPosts().find((p) => p.slug === params.slug);
+  if (!post) return;
+
+  const { title, publishedAt: publishedTime, summary: description, image } = post.metadata;
+  const images = image ? [{ url: image }] : undefined;
 
   return {
     title,
     description,
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       title,
       description,
       type: "article",
       publishedTime,
-      url: `${baseUrl}/blog/${post.slug}`,
-      images: [
-        {
-          url: ogImage,
-        },
-      ],
+      url: `/blog/${post.slug}`,
+      images,
     },
     twitter: {
-      card: "summary_large_image",
+      card: image ? "summary_large_image" : "summary",
       title,
       description,
-      images: [ogImage],
+      images: image ? [image] : undefined,
     },
   };
 }
 
-type Pageprops= Promise<{
-  slug: string;
-}>
-
-export default async function Blog( {params} : {params: Pageprops}) {
-  const {slug} = await params;
-  let post = getBlogPosts().find((post) => post.slug === slug);
-
-  if (!post) {
-    notFound();
-  }
+export default function BlogPost({ params }: PageProps) {
+  const post = getBlogPosts().find((p) => p.slug === params.slug);
+  if (!post) notFound();
 
   return (
-    <section>
+    <section className="container-page pb-8 pt-28 sm:pt-36">
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -80,56 +59,37 @@ export default async function Blog( {params} : {params: Pageprops}) {
             datePublished: post.metadata.publishedAt,
             dateModified: post.metadata.publishedAt,
             description: post.metadata.summary,
-            image: post.metadata.image
-              ? `${baseUrl}${post.metadata.image}`
-              : `/og?title=${encodeURIComponent(post.metadata.title)}`,
-            url: `${baseUrl}/blog/${post.slug}`,
-            author: {
-              "@type": "Person",
-              name: "My Portfolio",
-            },
+            image: post.metadata.image ? `${site.url}${post.metadata.image}` : undefined,
+            url: `${site.url}/blog/${post.slug}`,
+            author: { "@type": "Person", name: site.name },
           }),
         }}
       />
-      <div className="py-[5rem]">
-        <div
-          className={styles.container}
-          style={{ display: "flex", justifyContent: "center" }}
-        >
-          <div className=" prose dark:prose-invert">
-            <div className="flex flex-row gap-1 mt-2 mb-8 items-center text-[0.65rem] sm:text-base ">
-              <Link
-                href="/"
-                className="cursor-pointer w-fit justify-center items-center flex "
-              >
-                Home Page
-              </Link>
-              <div>{">"}</div>
-              <Link
-                href="/blog"
-                className="cursor-pointer w-fit justify-center items-center flex "
-              >
-                Blog Posts
-              </Link>
-              <div>{">"}</div>
-              <Link href={`/blog/${post.slug}`} className="no-underline">
-                {post.metadata.title}
-              </Link>
-            </div>
 
-            <article className="sm:w-full md:max-w-[400px] lg:max-w-[600px]">
-              <CustomMDX source={post.content} />
-            </article>
-            <div className="flex flex-row gap-2 mt-10 items-center">
-              <Link
-                href="/blog"
-                className="rounded-full bg-gray-400/20 hover:scale-110 cursor-pointer w-8 h-8 justify-center items-center flex"
-              >
-                <FaArrowLeft />
-              </Link>
-              <span className="text-gray-500">back to blog posts</span>
-            </div>
-          </div>
+      <div className="mx-auto max-w-2xl">
+        <Link
+          href="/blog"
+          className="group mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+          All posts
+        </Link>
+
+        <article className="prose prose-zinc max-w-none animate-fade-up dark:prose-invert prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-h1:text-3xl sm:prose-h1:text-4xl prose-a:text-brand prose-a:no-underline hover:prose-a:underline prose-img:rounded-xl prose-pre:rounded-xl prose-pre:border prose-pre:bg-secondary prose-pre:text-foreground prose-code:before:content-none prose-code:after:content-none">
+          <CustomMDX source={post.content} />
+        </article>
+
+        <div className="mt-16 flex items-center justify-between border-t pt-8">
+          <Link
+            href="/blog"
+            className="group inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+            Back to all posts
+          </Link>
+          <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+            Home
+          </Link>
         </div>
       </div>
     </section>

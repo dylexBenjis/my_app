@@ -1,81 +1,57 @@
 import React from "react";
 import Image from "next/image";
-import { formatDate, getBlogPosts } from "@/app/blog/utils";
 import Link from "next/link";
-import { FaFaceSmile, FaRegFaceSmile } from "react-icons/fa6";
+import { ArrowUpRight } from "lucide-react";
+import { formatDate, getSortedBlogPosts, readingTime } from "@/lib/posts";
 
-const BlogSection = () => {
-  let allBlogs = getBlogPosts();
-  //@ts-ignore
-  const BlogSec = (post) => {
-    return (
-      <div className="flex flex-col py-3 gap-4 ">
-        <div className="text-gray-500 dark:text-gray-300 text-sm border-gray-400 border-l-2 pl-5">
-          {formatDate(post.metadata.publishedAt, false)}
-        </div>
-        <div className="flex flex-row py-1 gap-4 ">
-          <div className="flex flex-col w-[70%] justify-around">
-            <div className="text-lg font-[500px]">
-              <Link href={`/blog/${post.slug}`} prefetch={true}>
-                {post.metadata.title}
-              </Link>
-            </div>
-            <div className="text-gray-500 dark:text-gray-300 text-sm">
-              {post.metadata.summary}
-            </div>
-            <div className="text-blue-700 dark:text-green-400 hover:text-orange-500 cursor-pointer pt-3 w-fit">
-              <Link href={`/blog/${post.slug}`} prefetch={true}>
-                read post
-              </Link>
-            </div>
-          </div>
-          <div className="flex relative h-[76px] sm:h-[100px] w-[30%] shadow-md overflow-hidden bg-gray-100">
-            <Image
-              src={post.metadata.image}
-              alt=""
-              fill={true}
-              objectFit="cover"
-            />
-          </div>
-        </div>
-      </div>
-    );
-  };
+type Props = {
+  /** Show only the newest N posts. */
+  limit?: number;
+};
+
+const PostList = ({ limit }: Props) => {
+  const posts = getSortedBlogPosts().slice(0, limit);
 
   return (
-    <div className="py-10">
-      <div className="flex flex-col gap-4">
-        <span className="flex-wrap items-center">
-          I document my experiences and anything i find fascinating.
-          <span className="inline-flex h-[18px] w-[18px] bg-black  items-center justify-center rounded-full">
-            <FaFaceSmile className="text-yellow-500 rounded-sm text-base" />
-          </span>
-        </span>
-        <div className="flex flex-col gap-4 py-3">
-          {allBlogs
-            .sort((a, b) => {
-              if (
-                new Date(a.metadata.publishedAt) >
-                new Date(b.metadata.publishedAt)
-              ) {
-                return -1;
-              }
-              return 1;
-            })
-            .map((post) => {
-              return (
-                <div
-                  key={post.slug}
-                  className="border-b-[1px] border-gray-400/30"
-                >
-                  <BlogSec {...post} />
-                </div>
-              );
-            })}
-        </div>
-      </div>
-    </div>
+    <ul className="flex flex-col gap-4">
+      {posts.map((post) => (
+        <li key={post.slug}>
+          <Link
+            href={`/blog/${post.slug}`}
+            className="group flex flex-col-reverse gap-5 rounded-2xl border bg-card/60 p-4 backdrop-blur transition-all duration-300 hover:border-brand/40 hover:shadow-xl hover:shadow-brand/5 sm:flex-row sm:items-center"
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-2 sm:px-2">
+              <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                <time dateTime={post.metadata.publishedAt}>
+                  {formatDate(post.metadata.publishedAt)}
+                </time>
+                <span aria-hidden>·</span>
+                <span>{readingTime(post.content)}</span>
+              </div>
+              <h3 className="flex items-start gap-1 text-lg font-semibold tracking-tight group-hover:text-brand">
+                {post.metadata.title}
+                <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 opacity-0 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+              </h3>
+              <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                {post.metadata.summary}
+              </p>
+            </div>
+            {post.metadata.image && (
+              <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl border bg-muted sm:aspect-[4/3] sm:w-40">
+                <Image
+                  src={post.metadata.image}
+                  alt={post.metadata.imageAlt ?? ""}
+                  fill
+                  sizes="(min-width: 640px) 160px, 100vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 };
 
-export default BlogSection;
+export default PostList;

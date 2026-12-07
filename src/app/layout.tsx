@@ -1,19 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-//import embla css;
-import "../components/embla.css"
-import Socialmedia from "@/components/client components/socialmedia";
-import Footer from "@/components/footer";
-import Nav from "@/components/nav";
-import ThemeModeProvider from "@/components/client components/themeProvider";
-import { Inter, Zen_Dots } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react"; //to get analytics on site in vercel
-import { SpeedInsights } from "@vercel/speed-insights/react"; //to get analytics on site in vercel
+import Footer from "@/components/layout/footer";
+import Nav from "@/components/layout/nav";
+import ThemeModeProvider from "@/components/layout/theme-provider";
+import { Inter, JetBrains_Mono, Zen_Dots } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
+import { site } from "@/data/portfolio";
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono",
 });
 
 const zen_dots = Zen_Dots({
@@ -24,11 +28,28 @@ const zen_dots = Zen_Dots({
 });
 
 export const metadata: Metadata = {
-  title: "dylexBenji's",
-  description: "my app",
-  icons: {
-    icon: "logo.jpg",
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.name} · ${site.role}`,
+    template: `%s · ${site.handle}`,
   },
+  description:
+    "IT specialist and full-stack developer in Lagos, Nigeria: networking, cloud and modern web apps with React and Next.js.",
+  icons: { icon: "/logo.jpg" },
+  openGraph: {
+    type: "website",
+    url: site.url,
+    siteName: site.handle,
+    images: ["/pic.png"],
+  },
+  twitter: { card: "summary", creator: "@dylexbenji" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
 };
 
 export default function RootLayout({
@@ -37,19 +58,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${zen_dots.variable}`}
+      className={`${inter.variable} ${mono.variable} ${zen_dots.variable}`}
       suppressHydrationWarning
     >
-      <body>
+      <body className="min-h-screen font-sans">
         <ThemeModeProvider>
-          <Socialmedia />
+          <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-glow" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40rem] bg-grid" />
           <Nav />
-          <div className="w-auto flex justify-center overflow-hidden">
-            {children}
-          </div>
-
+          <main className="flex min-h-[70vh] flex-col">{children}</main>
           <Footer />
-          <ThemeModeProvider />
         </ThemeModeProvider>
         <Analytics />
         <SpeedInsights />

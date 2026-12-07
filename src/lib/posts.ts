@@ -10,14 +10,16 @@ export type Metadata = {
 };
 
 function parseFrontmatter(fileContent: string) {
-  let frontmatterRegex = /---\s*([\s\S]*?)\s*---/;
+  // Frontmatter must be the very first thing in the file
+  let frontmatterRegex = /^---\s*([\s\S]*?)\s*---/;
   let match = frontmatterRegex.exec(fileContent);
-  let frontMatterBlock = match![1];
+  let frontMatterBlock = match ? match[1] : "";
   let content = fileContent.replace(frontmatterRegex, "").trim();
   let frontMatterLines = frontMatterBlock.trim().split("\n");
   let metadata: Partial<Metadata> = {};
 
   frontMatterLines.forEach((line) => {
+    if (!line.includes(": ")) return;
     let [key, ...valueArr] = line.split(": ");
     let value = valueArr.join(": ").trim();
     value = value.replace(/^['"](.*)['"]$/, "$1"); // Remove quotes
@@ -51,43 +53,30 @@ function getMDXData(dir: string) {
 }
 
 export function getBlogPosts() {
-  return getMDXData(
-    path.join(process.cwd(), "src", "app", "blog", "blogPosts")
+  return getMDXData(path.join(process.cwd(), "src", "content", "blog"));
+}
+
+/** Posts sorted newest first. */
+export function getSortedBlogPosts() {
+  return getBlogPosts().sort(
+    (a, b) =>
+      new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime()
   );
 }
 
-export function formatDate(date: string, includeRelative = false) {
-  let currentDate = new Date();
+/** Rough reading time based on ~220 words per minute. */
+export function readingTime(content: string) {
+  const words = content.trim().split(/\s+/).length;
+  return `${Math.max(1, Math.round(words / 220))} min read`;
+}
+
+export function formatDate(date: string) {
   if (!date.includes("T")) {
     date = `${date}T00:00:00`;
   }
-  let targetDate = new Date(date);
-
-  let yearsAgo = currentDate.getFullYear() - targetDate.getFullYear();
-  let monthsAgo = currentDate.getMonth() - targetDate.getMonth();
-  let daysAgo = currentDate.getDate() - targetDate.getDate();
-
-  let formattedDate = "";
-
-  if (yearsAgo > 0) {
-    formattedDate = `${yearsAgo}y ago`;
-  } else if (monthsAgo > 0) {
-    formattedDate = `${monthsAgo}mo ago`;
-  } else if (daysAgo > 0) {
-    formattedDate = `${daysAgo}d ago`;
-  } else {
-    formattedDate = "Today";
-  }
-
-  let fullDate = targetDate.toLocaleString("en-us", {
-    month: "long",
+  return new Date(date).toLocaleString("en-us", {
+    month: "short",
     day: "numeric",
     year: "numeric",
   });
-
-  if (!includeRelative) {
-    return fullDate;
-  }
-
-  return `${fullDate} (${formattedDate})`;
 }

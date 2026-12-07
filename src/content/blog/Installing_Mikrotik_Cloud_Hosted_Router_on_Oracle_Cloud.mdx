@@ -14,10 +14,14 @@ imageAlt: mikrotik chr
 </div>
 
 <div className="flex justify-center pb-5 w-full">
-  <div className="relative flex h-[150px] -top-3 sm:h-[180px] w-[calc(100%-50px)] sm:w-[400px] ">
+  <div className="relative mt-6 flex h-[150px] sm:h-[180px] w-[calc(100%-50px)] sm:w-[400px] ">
     <BlogHeaderImage src="/blogImages/chr_vbox.png" alt="mikrotik_chr" />
   </div>
 </div>
+
+<EditNote>
+  Oracle has since terminated the server I set up in this guide, so my CHR instance is no longer running. The steps below still show how the setup works, but keep in mind that your instance could be terminated too.
+</EditNote>
 
 Setting up a **MikroTik Cloud Hosted Router (CHR)** on Oracle Cloud is not a plug-and-play process since the CHR image isn't available in Oracle's marketplace (as of time of writing). But don’t worry—I’ll guide you through every step of the setup, ensuring your router is secure, functional, and accessible.
 
@@ -25,7 +29,7 @@ Setting up a **MikroTik Cloud Hosted Router (CHR)** on Oracle Cloud is not a plu
 
 - A device (mobile phone or pc)
 - An internet connection
-- A debit card (make sure you use one there is no cash in it)
+- A debit card. Oracle only uses it to verify your identity, but to be safe, use one with no money in it.
 
 <Hr />
 
@@ -43,7 +47,7 @@ Setting up a **MikroTik Cloud Hosted Router (CHR)** on Oracle Cloud is not a plu
 
 To host the MikroTik CHR, you need an <ExternalLink href='https://www.oracle.com/cloud/sign-in.html'>**Oracle Cloud account**</ExternalLink> with a properly configured network and storage.
 
-**Note**: this is where you will use the empty debit card to setup an account.
+**Note**: this is where you will need the debit card. Oracle uses it to verify your identity when you sign up.
 
 ### **Networking Setup: Virtual Cloud Network (VCN)**
 
