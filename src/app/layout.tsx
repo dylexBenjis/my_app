@@ -4,8 +4,8 @@ import Footer from "@/components/layout/footer";
 import Nav from "@/components/layout/nav";
 import ThemeModeProvider from "@/components/layout/theme-provider";
 import { Inter, JetBrains_Mono, Zen_Dots } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { site } from "@/data/portfolio";
 
 const inter = Inter({

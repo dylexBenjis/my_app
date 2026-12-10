@@ -26,7 +26,12 @@ const Nav = () => {
   }, []);
 
   // Close the mobile menu whenever the route changes
-  useEffect(() => setOpen(false), [pathname]);
+  // Close the mobile menu when the route changes
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
 
   const isActive = (href: string) =>
     href === "/blog" ? pathname.startsWith("/blog") : false;

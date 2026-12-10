@@ -6,7 +6,7 @@ import { CustomMDX } from "@/components/blog/mdx";
 import { getBlogPosts } from "@/lib/posts";
 import { site } from "@/data/portfolio";
 
-type PageProps = { params: { slug: string } };
+type PageProps = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
@@ -14,8 +14,9 @@ export function generateStaticParams() {
   return getBlogPosts().map((post) => ({ slug: post.slug }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata | undefined {
-  const post = getBlogPosts().find((p) => p.slug === params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata | undefined> {
+  const { slug } = await params;
+  const post = getBlogPosts().find((p) => p.slug === slug);
   if (!post) return;
 
   const { title, publishedAt: publishedTime, summary: description, image } = post.metadata;
@@ -42,8 +43,9 @@ export function generateMetadata({ params }: PageProps): Metadata | undefined {
   };
 }
 
-export default function BlogPost({ params }: PageProps) {
-  const post = getBlogPosts().find((p) => p.slug === params.slug);
+export default async function BlogPost({ params }: PageProps) {
+  const { slug } = await params;
+  const post = getBlogPosts().find((p) => p.slug === slug);
   if (!post) notFound();
 
   return (

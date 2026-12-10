@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { FaGithub } from "react-icons/fa";
 import type { Project } from "@/data/portfolio";
 
 const categoryLabel: Record<Project["category"], string> = {
@@ -76,7 +77,7 @@ export function ProjectCard({ project }: { project: Project }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
             >
-              <Github className="h-4 w-4" />
+              <FaGithub className="h-4 w-4" />
               Source
             </Link>
           )}

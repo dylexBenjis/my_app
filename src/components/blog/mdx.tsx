@@ -208,6 +208,9 @@ export function CustomMDX(props: MDXRemoteProps) {
   return (
     <MDXRemote
       {...props}
+      // Posts are our own files, so allow JSX expressions like <Carousel slides={[...]} />.
+      // next-mdx-remote still blocks dangerous ones (eval, process, ...).
+      options={{ ...props.options, blockJS: false }}
       components={{ ...components, ...(props.components || {}) } as MDXRemoteProps["components"]}
     />
   );
